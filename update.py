@@ -28,9 +28,13 @@ with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "
 if len(games) < 10:
     sys.exit("fewer than 10 games in the reply")
 out = {"t": datetime.now(timezone(timedelta(hours=9))).strftime("%m/%d %H:%M")}
+# i = number of the pre-drawn Korean name on the clock (0 = none), e = English name when there is none
+known = json.load(open("games.json"))
 for i, g in enumerate(games, 1):
     out[f"a{i}"], out[f"b{i}"] = two_lines(clean(g["name"]))
     out[f"n{i}"] = short(g["playerCount"])
+    out[f"i{i}"] = known.index(g["universeId"]) + 1 if g["universeId"] in known else 0
+    out[f"e{i}"] = " " if out[f"i{i}"] else clean(g["name"])[:48]
 body = json.dumps(out, separators=(",", ":"))
 if len(body) > 1900:
     sys.exit("reply too large for the clock")
