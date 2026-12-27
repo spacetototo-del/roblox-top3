@@ -24,7 +24,9 @@ def short(n):
 url = ("https://apis.roblox.com/explore-api/v1/get-sort-content"
        f"?sessionId={uuid.uuid4()}&sortId=top-playing-now&device=computer&country=all")
 with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=30) as r:
-    games = sorted(json.load(r)["games"], key=lambda g: g["playerCount"], reverse=True)[:10]
+    games = sorted(json.load(r)["games"], key=lambda g: g["playerCount"], reverse=True)
+print("all:", json.dumps([g["universeId"] for g in games]))  # the list differs by country; used to choose games.json
+games = games[:10]
 if len(games) < 10:
     sys.exit("fewer than 10 games in the reply")
 out = {"t": datetime.now(timezone(timedelta(hours=9))).strftime("%m/%d %H:%M")}
